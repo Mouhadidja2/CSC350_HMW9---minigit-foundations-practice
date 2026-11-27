@@ -63,3 +63,23 @@ std::string readAll(const std::filesystem::path& file) {
 
 Binary mode avoids translating line endings, and reading the characters
 directly preserves whether or not the file ends with a newline.
+
+# Exercise 3: Find the bugs: two path mistakes
+
+1. root.string() + "/.minigit" manually builds a path from a string and
+   hard-codes a separator. Compose paths with operator/ instead so the
+   filesystem handles the platform's path syntax.
+2. "/HEAD" begins with a root-directory separator. Appending it resets the
+   path instead of adding a HEAD child to .minigit (for example, on Linux
+   the result is `/HEAD`). Use the relative component `"HEAD"`.
+
+```cpp
+std::filesystem::path metadataDirectory(
+    const std::filesystem::path& root) {
+    return root / ".minigit";
+}
+
+std::filesystem::path headFile(const std::filesystem::path& root) {
+    return metadataDirectory(root) / "HEAD";
+}
+```
