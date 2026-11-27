@@ -83,3 +83,25 @@ std::filesystem::path headFile(const std::filesystem::path& root) {
     return metadataDirectory(root) / "HEAD";
 }
 ```
+
+# Exercise 4: Fill in the blanks
+
+```cpp
+bool save(const std::filesystem::path& file, const std::string& text) {
+    if (!file.parent_path().empty()) {
+        std::filesystem::create_directories(file.parent_path());
+    }
+    std::ofstream output(file);
+    if (!output) {
+        return false;
+    }
+    output << text;
+    output.flush();
+    return output.good();
+}
+```
+
+The parent path check avoids trying to create directories for a file directly
+in the current directory. create_directories creates any missing parent
+folders, and checking the stream after flushing reports write errors as well
+as open errors.
