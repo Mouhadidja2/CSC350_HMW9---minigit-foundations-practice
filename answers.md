@@ -38,3 +38,28 @@ is:
 ```text
 repo/.minigit/HEAD/HEADnotes.txtdocs1.txt
 ```
+
+# Exercise 2: Find the bug: lost newlines
+
+`std::getline` reads characters up to the newline delimiter and removes that
+delimiter from `line`. Since the loop appends only `line`, the newline
+characters are lost, so `"a\nb\n"` becomes `"ab"`.
+
+To preserve the file contents exactly, read the stream's characters directly
+instead of reading and reassembling lines:
+
+```cpp
+#include <fstream>
+#include <filesystem>
+#include <iterator>
+#include <string>
+
+std::string readAll(const std::filesystem::path& file) {
+    std::ifstream input(file, std::ios::binary);
+    return std::string(std::istreambuf_iterator<char>(input),
+                       std::istreambuf_iterator<char>());
+}
+```
+
+Binary mode avoids translating line endings, and reading the characters
+directly preserves whether or not the file ends with a newline.
