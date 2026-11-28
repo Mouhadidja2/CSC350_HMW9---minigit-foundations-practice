@@ -13,45 +13,67 @@
 namespace fs = std::filesystem;
 
 int failures = 0;
-void check(bool condition, const std::string& message) {
+void check(bool condition, const std::string &message)
+{
     std::cout << (condition ? "  PASS  " : "  FAIL  ") << message << '\n';
-    if (!condition) ++failures;
+    if (!condition)
+        ++failures;
 }
 
-// TODO: return every character of the file.
+// Return every character of the file.
 // If the file cannot be opened, throw std::runtime_error with a message that
 // contains the file name, for example:
 //     throw std::runtime_error("Cannot open file: " + file.string());
 // Hint: the reading part is the same as HW8's readTextFile.
-std::string readOrThrow(const fs::path& file) {
-    (void)file;
-    return "";   // replace this line
+std::string readOrThrow(const fs::path &file)
+{
+    std::ifstream input(file, std::ios::binary);
+    if (!input)
+    {
+        throw std::runtime_error("Cannot open file: " + file.string());
+    }
+
+    std::ostringstream contents;
+    contents << input.rdbuf();
+    return contents.str();
 }
 
-// TODO: call readOrThrow(file) inside a try block and return its text.
+// Call readOrThrow(file) inside a try block and return its text.
 // In the catch block, catch const std::runtime_error& error,
 // print "Sorry: " followed by error.what(), and return "".
-std::string readOrDefault(const fs::path& file) {
-    (void)file;
-    return "not written yet";   // replace this function body
+std::string readOrDefault(const fs::path &file)
+{
+    try
+    {
+        return readOrThrow(file);
+    }
+    catch (const std::runtime_error &error)
+    {
+        std::cout << "Sorry: " << error.what() << '\n';
+        return "";
+    }
 }
 
-int main() {
+int main()
+{
     const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
     const fs::path temp = fs::temp_directory_path() / ("ex8-" + std::to_string(stamp));
     fs::create_directories(temp);
     {
         std::ofstream out(temp / "note.txt", std::ios::binary);
         out << "line1\nline2\n";
-    }   // the file closes here
+    } // the file closes here
 
     check(readOrThrow(temp / "note.txt") == "line1\nline2\n", "readOrThrow returns the whole file");
 
     bool threw = false;
     std::string message;
-    try {
+    try
+    {
         readOrThrow(temp / "missing.txt");
-    } catch (const std::runtime_error& error) {
+    }
+    catch (const std::runtime_error &error)
+    {
         threw = true;
         message = error.what();
     }
